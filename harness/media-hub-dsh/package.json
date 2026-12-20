@@ -1,0 +1,36 @@
+{
+  "name": "media-hub-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "沫沫工作台创作内置定制",
+  "type": "module",
+  "main": "./index.js",
+  "files": ["index.js", "client.js", "staff.js", "staff", "cordis.patch.yml", "builtin.patch.yml"],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./staff": "./staff.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./builtin.patch.yml": "./builtin.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.4.0"
+  }
+}

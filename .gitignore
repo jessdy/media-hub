@@ -1,0 +1,15 @@
+.env
+data/
+backend/data/
+*.log
+.DS_Store
+bin/
+backend/bin/
+backend/tmp/
+frontend/node_modules/
+frontend/dist/
+harness/node_modules/
+.idea/
+.vscode/
+*.exe
+*.test

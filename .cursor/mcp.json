@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "heroui-agents": {
+      "url": "https://agent-mcp.heroui.pro/mcp"
+    }
+  }
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>沫沫工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+      font-family: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+      color: #f6f4ff;
+      background:
+        radial-gradient(720px 420px at -4% -10%, rgba(170,170,196,.32), transparent 58%),
+        radial-gradient(640px 420px at 108% 118%, rgba(170,170,196,.16), transparent 52%),
+        #242238;
+    }
+    .card {
+      height: 630px;
+      padding: 40px 40px 32px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .top { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: #aaaac4; color: #242238;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 24px; font-weight: 700;
+    }
+    .name { font-size: 20px; }
+    .name small {
+      display: block; margin-top: 3px;
+      color: #aaaac4; font-size: 12px; letter-spacing: .16em;
+    }
+    h1 {
+      margin: 28px 0 0;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 48px;
+      line-height: 1.12;
+      letter-spacing: -.03em;
+      font-weight: 700;
+    }
+    p {
+      margin: 16px 0 0;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #c9c5db;
+    }
+    .logos { display: flex; gap: 8px; margin-top: 28px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 9px;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .logo img, .logo svg { display: block; }
+    .logo.xhs { background: #ff2442; }
+    .logo.xhs img { width: 24px; height: 24px; filter: brightness(0) invert(1); }
+    .logo.wechat { background: #07c160; }
+    .logo.wechat img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
+    .logo img.full { width: 32px; height: 32px; }
+    .logo.x { background: #111; color: #fff; }
+    .shot {
+      width: 692px;
+      height: 336px;
+      padding: 7px;
+      border-radius: 20px;
+      background: #322f4c;
+      box-shadow: 0 28px 50px -26px rgba(0,0,0,.55);
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>
+      <div class="top">
+        <div class="mark">沫</div>
+        <div class="name">沫沫工作台<small>SELF-HOSTED MEDIA STUDIO</small></div>
+      </div>
+      <h1>五个平台，<br />一张工作台。</h1>
+      <p>账号隔离、排期发布、<br />数据看板和可选创作。</p>
+      <div class="logos" aria-hidden="true">
+        <span class="logo xhs"><img src="marks/xiaohongshu.svg" alt="" /></span>
+        <span class="logo wechat"><img src="marks/wechat.svg" alt="" /></span>
+        <span class="logo"><img class="full" src="marks/baijiahao.svg" alt="" /></span>
+        <span class="logo"><img class="full" src="marks/toutiao.png" alt="" /></span>
+        <span class="logo x">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </span>
+      </div>
+    </div>
+    <div class="shot">
+      <img src="shots/overview-top.png" alt="" />
+    </div>
+  </div>
+</body>
+</html>

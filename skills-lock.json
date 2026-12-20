@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "heroui-agents": {
+      "computedHash": "00e013dcadb337745d146bed54444a0279cd24b1d464cc1b26e9f724aa180bea",
+      "skillPath": "SKILL.md",
+      "source": "https://heroui.pro/docs/skills/heroui-agents",
+      "sourceType": "download",
+      "sourceUrl": "https://heroui.pro/docs/skills/heroui-agents"
+    }
+  },
+  "version": 2
+}

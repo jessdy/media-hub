@@ -1,0 +1,18 @@
+{
+  "name": "media-hub-harness",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pins the external DeepSeek Harness runtime used by 沫沫工作台 studio.",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.3.0-rc.4"
+  },
+  "allowScripts": {
+    "koffi@3.1.1": true,
+    "node-pty@1.2.0-beta.15": true,
+    "@deepseek-ai/dsh-subprocess-local@0.3.0-rc.4": true,
+    "protobufjs@7.6.6": true
+  }
+}

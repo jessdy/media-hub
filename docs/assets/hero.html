@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>沫沫工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #2a2740;
+      --muted: #6d6984;
+      --paper: #f3f0f8;
+      --side: #2c2944;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1600px; height: 900px; overflow: hidden; }
+    body {
+      font-family: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(980px 560px at 8% -8%, rgba(170,170,196,.55), transparent 62%),
+        radial-gradient(760px 520px at 108% 112%, rgba(74,69,120,.16), transparent 58%),
+        var(--paper);
+    }
+    .stage { height: 900px; padding: 24px 36px 16px; }
+    .top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 58px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--side); color: #f4f1ff;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 22px; font-weight: 700;
+    }
+    .brand strong {
+      display: block;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 28px;
+      letter-spacing: -.03em;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .brand span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .headline {
+      text-align: right;
+      font-family: "Noto Serif SC", "Songti SC", serif;
+      font-size: 28px;
+      letter-spacing: -.03em;
+      line-height: 1.1;
+    }
+    .headline small {
+      display: block;
+      margin-top: 6px;
+      font-family: "IBM Plex Sans", "Noto Sans SC", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .window {
+      height: 734px;
+      border-radius: 22px;
+      background: #2a2740;
+      padding: 8px;
+      box-shadow:
+        0 1px 0 rgba(255,255,255,.4) inset,
+        0 36px 70px -34px rgba(42,39,64,.5);
+    }
+    .window img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      border-radius: 15px;
+      background: #f4f4fa;
+    }
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .logos { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      width: 24px; height: 24px; border-radius: 7px;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .logo img, .logo svg { display: block; }
+    .logo.xhs { background: #ff2442; }
+    .logo.xhs img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
+    .logo.wechat { background: #07c160; }
+    .logo.wechat img { width: 15px; height: 15px; filter: brightness(0) invert(1); }
+    .logo img.full { width: 24px; height: 24px; }
+    .logo.x { background: #111; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">沫</div>
+        <div>
+          <strong>沫沫工作台</strong>
+          <span>多平台账号 · 指纹隔离 · 可自托管</span>
+        </div>
+      </div>
+      <div class="headline">
+        五个平台，一张工作台
+        <small>账号分开登录，稿件写完就能排期，数据回到同一张桌。</small>
+      </div>
+    </div>
+    <div class="window">
+      <img src="shots/overview-top.png" alt="运营总览" />
+    </div>
+    <div class="foot">
+      <div class="logos" aria-hidden="true">
+        <span class="logo xhs"><img src="marks/xiaohongshu.svg" alt="" /></span>
+        <span class="logo wechat"><img src="marks/wechat.svg" alt="" /></span>
+        <span class="logo"><img class="full" src="marks/baijiahao.svg" alt="" /></span>
+        <span class="logo"><img class="full" src="marks/toutiao.png" alt="" /></span>
+        <span class="logo x">
+          <svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </span>
+      </div>
+      <div>小红书 · 公众号 · 百家号 · 头条 · X</div>
+    </div>
+  </div>
+</body>
+</html>
