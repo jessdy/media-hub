@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarChart3, Bot, CalendarClock, LayoutDashboard, Settings, Users } from 'lucide-react'
-import { api } from '@/api/client'
+import { api, type AppVersion } from '@/api/client'
 import { cn } from '@/lib/utils'
 
 const nav = [
@@ -15,14 +15,19 @@ const nav = [
 
 type Health = 'checking' | 'online' | 'offline'
 
-function useApiHealth(): Health {
+function useApiHealth(): { health: Health; version: string } {
   const [health, setHealth] = useState<Health>('checking')
+  const [version, setVersion] = useState('')
 
   useEffect(() => {
     let alive = true
     const check = () => {
-      api.get('/health', { timeout: 5000 })
-        .then(() => alive && setHealth('online'))
+      api.get<AppVersion & { ok?: boolean }>('/health', { timeout: 5000 })
+        .then((res) => {
+          if (!alive) return
+          setHealth('online')
+          if (res.data.version) setVersion(res.data.version)
+        })
         .catch(() => alive && setHealth('offline'))
     }
     check()
@@ -33,7 +38,7 @@ function useApiHealth(): Health {
     }
   }, [])
 
-  return health
+  return { health, version }
 }
 
 const healthMeta: Record<Health, { label: string; dot: string }> = {
@@ -43,7 +48,7 @@ const healthMeta: Record<Health, { label: string; dot: string }> = {
 }
 
 export function AppShell() {
-  const health = useApiHealth()
+  const { health, version } = useApiHealth()
   const studio = useLocation().pathname === '/studio'
 
   return (
@@ -63,6 +68,11 @@ export function AppShell() {
               沫沫工作台
             </div>
             <p className="truncate text-[11px] text-sidebar-foreground/65">多平台账号 · 指纹隔离</p>
+            {version ? (
+              <NavLink to="/settings#version" className="mt-0.5 inline-block font-mono text-[10px] text-sidebar-foreground/50 hover:text-sidebar-accent-foreground">
+                v{version}
+              </NavLink>
+            ) : null}
           </div>
         </div>
 
@@ -113,6 +123,11 @@ export function AppShell() {
           <p className="mt-1.5 text-[11px] leading-relaxed text-sidebar-foreground/50">
             小红书 · 公众号 · 百家号 · 头条 · X
           </p>
+          {version ? (
+            <NavLink to="/settings#version" className="mt-1.5 inline-block font-mono text-[10px] text-sidebar-foreground/45 hover:text-sidebar-accent-foreground">
+              版本 v{version}
+            </NavLink>
+          ) : null}
         </div>
       </aside>
 

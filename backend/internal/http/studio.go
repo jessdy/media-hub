@@ -216,6 +216,22 @@ func (s *Server) studioReady(w http.ResponseWriter) bool {
 	return true
 }
 
+func (s *Server) handleStudioSchedules(w http.ResponseWriter, r *http.Request) {
+	if s.Harness == nil || !s.Harness.Enabled() {
+		writeJSON(w, http.StatusOK, []harness.DSHSchedule{})
+		return
+	}
+	list, err := s.Harness.ListStudioSchedules()
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err)
+		return
+	}
+	if list == nil {
+		list = []harness.DSHSchedule{}
+	}
+	writeJSON(w, http.StatusOK, list)
+}
+
 func (s *Server) handleStudioContentSync(w http.ResponseWriter, r *http.Request) {
 	if !s.studioReady(w) {
 		return

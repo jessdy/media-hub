@@ -78,7 +78,7 @@ func main() {
 	feishuClient := notify.NewFeishu()
 	notifier := &notify.Notifier{Settings: store, Feishu: feishuClient, Log: log}
 	catalog := modelcatalog.NewStore(pool)
-	studio := &harness.Supervisor{Cfg: cfg, Catalog: catalog, Accounts: store, Log: log}
+	studio := &harness.Supervisor{Cfg: cfg, Catalog: catalog, Accounts: store, Notify: notifier, Log: log}
 
 	srv := &httpapi.Server{
 		Store:             store,
@@ -94,6 +94,7 @@ func main() {
 		Catalog:           catalog,
 		Harness:           studio,
 		FrontendDir:       filepath.Join(root, "frontend", "dist"),
+		Root:              root,
 	}
 
 	wctx, cancel := context.WithCancel(context.Background())
@@ -144,6 +145,10 @@ func findRoot() string {
 			return abs
 		}
 		if _, err := os.Stat(filepath.Join(c, ".env.example")); err == nil {
+			abs, _ := filepath.Abs(c)
+			return abs
+		}
+		if _, err := os.Stat(filepath.Join(c, "VERSION")); err == nil {
 			abs, _ := filepath.Abs(c)
 			return abs
 		}

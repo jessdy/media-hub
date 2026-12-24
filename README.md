@@ -10,7 +10,7 @@
 
 目前支持小红书、公众号、百家号、头条、X。后续会接入线上主流平台。账号隔离、内容排期、数据看板和创作，放在同一张桌上。
 
-自托管 · Go · React · Postgres · 可开关的创作工作室 · MIT
+自托管 · Go · React · Postgres · 可开关的创作工作室 · MIT · [版本更新说明](CHANGELOG.md)
 
 </div>
 
@@ -57,7 +57,7 @@
 | 创作 | 按账号写稿和发布；结果同步回内容库、调度和看板 |
 | 调度 | 选内容、选账号、设时间，失败可重试 |
 | 数据 | 粉丝与互动快照，近几日发帖和阅读 |
-| 设置 | 飞书消息、模型目录 |
+| 设置 | 飞书消息、模型目录、当前版本和更新说明 |
 
 侧栏顺序就是上表。旧地址 `/posts` 会进入创作。
 
@@ -184,11 +184,15 @@ harness/                 锁定的 DeepSeek Harness 与 media-hub-dsh 插件
 scripts/                 Obscura 与工作室安装脚本
 docs/                    工作室集成说明与验收
 docs/assets/             README 封面
+VERSION                  当前版本号
+CHANGELOG.md             版本更新说明
 ```
 
 ## 参与
 
 欢迎提 issue 和 pull request。改工作室时，请只动 `harness/media-hub-dsh` 和 Go 同步层，不要改 DeepSeek Harness 上游核心。
+
+每次 push 代码都要更新根目录 `VERSION`，并在 [CHANGELOG.md](CHANGELOG.md) 补上这一版的说明。默认递增修订号。
 
 历史 `ai_*` 表需要保留，不要 DROP。
 

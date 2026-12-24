@@ -25,6 +25,7 @@ type StudioContent struct {
 	Images      []string
 	Topics      []string
 	NoteID      string
+	RemoteURL   string
 	Status      string
 	Published   bool
 	PublishedAt time.Time
@@ -79,7 +80,10 @@ func parseStudioTime(raw string) time.Time {
 	if raw == "" {
 		return time.Time{}
 	}
-	for _, layout := range []string{time.RFC3339, "2006-01-02T15:04:05Z07:00", "2006-01-02 15:04:05", "2006-01-02"} {
+	for _, layout := range []string{time.RFC3339, "2006-01-02T15:04:05Z07:00", "2006-01-02 15:04:05", "2006-01-02 15:04", "2006-01-02"} {
+		if t, err := time.ParseInLocation(layout, raw, time.Local); err == nil {
+			return t
+		}
 		if t, err := time.Parse(layout, raw); err == nil {
 			return t
 		}
@@ -294,6 +298,9 @@ func (s *Supervisor) DiscoverStudioContent() ([]StudioContent, error) {
 		if prev.NoteID == "" {
 			prev.NoteID = item.NoteID
 		}
+		if prev.RemoteURL == "" {
+			prev.RemoteURL = item.RemoteURL
+		}
 		if prev.SourceDir == "" {
 			prev.SourceDir = item.SourceDir
 		}
@@ -334,6 +341,10 @@ func (s *Supervisor) DiscoverStudioContent() ([]StudioContent, error) {
 
 	workspace := s.Cfg.DSHWorkspace
 	accountsRoot := filepath.Join(workspace, accountWorkspaceDir)
+	s.discoverWorkspaceLedgers(accountsRoot, put)
+	s.discoverDailyResults(accountsRoot, put)
+	s.discoverWechatPublishes(accountsRoot, put)
+	s.discoverAIHotPublishes(accountsRoot, put)
 	_ = filepath.WalkDir(accountsRoot, func(path string, d os.DirEntry, walkErr error) error {
 		if walkErr != nil || d.IsDir() {
 			return nil
@@ -360,7 +371,7 @@ func (s *Supervisor) DiscoverStudioContent() ([]StudioContent, error) {
 		if item.DSHID == "" || item.DSHID == folder {
 			item.DSHID = folder
 			for _, existing := range merged {
-				if existing.AccountID == accountID && existing.DSHID != "" && (folder == existing.DSHID || strings.HasPrefix(folder, existing.DSHID+"-")) {
+				if existing.AccountID == accountID && existing.DSHID != "" && studioFolderMatches(folder, existing.DSHID) {
 					item.DSHID = existing.DSHID
 					break
 				}
@@ -465,8 +476,13 @@ func (s *Supervisor) syncPublishedContentLocked(ctx context.Context) error {
 		if !item.Published {
 			continue
 		}
-		if err := s.upsertStudioPublishTask(ctx, acc, post.ID, item); err != nil {
+		task, fresh, err := s.upsertStudioPublishTask(ctx, acc, post.ID, item)
+		if err != nil {
 			return err
+		}
+		if fresh && s.Notify != nil && studioPublishShouldNotify(item.PublishedAt, time.Now()) {
+			account := acc
+			s.Notify.PublishResult(ctx, task, &account, post)
 		}
 		day := item.PublishedAt
 		if day.IsZero() {
@@ -578,19 +594,22 @@ func (s *Supervisor) upsertStudioPost(ctx context.Context, acc models.Account, i
 	return existing, nil
 }
 
-func (s *Supervisor) upsertStudioPublishTask(ctx context.Context, acc models.Account, postID uuid.UUID, item StudioContent) error {
+func (s *Supervisor) upsertStudioPublishTask(ctx context.Context, acc models.Account, postID uuid.UUID, item StudioContent) (*models.PublishTask, bool, error) {
 	when := item.PublishedAt
 	if when.IsZero() {
 		when = time.Now()
 	}
-	url := remoteNoteURL(string(acc.Platform), item.NoteID)
+	url := strings.TrimSpace(item.RemoteURL)
+	if url == "" {
+		url = remoteNoteURL(string(acc.Platform), item.NoteID)
+	}
 	var remote *string
 	if url != "" {
 		remote = &url
 	}
 	existing, err := s.Accounts.FindPublishTaskByPostAccount(ctx, postID, acc.ID)
 	if err != nil {
-		return err
+		return nil, false, err
 	}
 	if existing == nil {
 		task := &models.PublishTask{
@@ -602,15 +621,36 @@ func (s *Supervisor) upsertStudioPublishTask(ctx context.Context, acc models.Acc
 			StartedAt:   &when,
 			FinishedAt:  &when,
 		}
-		return s.Accounts.InsertPublishTask(ctx, task)
+		if err := s.Accounts.InsertPublishTask(ctx, task); err != nil {
+			return nil, false, err
+		}
+		return task, true, nil
 	}
+	fresh := existing.Status != models.TaskSuccess
 	existing.Status = models.TaskSuccess
 	existing.ScheduledAt = when
 	existing.RemoteURL = remote
 	existing.StartedAt = &when
 	existing.FinishedAt = &when
 	existing.Error = nil
-	return s.Accounts.UpdatePublishTask(ctx, existing)
+	if err := s.Accounts.UpdatePublishTask(ctx, existing); err != nil {
+		return nil, false, err
+	}
+	return existing, fresh, nil
+}
+
+const studioNotifyWindow = 15 * time.Minute
+
+// studioPublishShouldNotify keeps a live DSH publish eligible for Feishu.
+// Backfilling older records into the schedule must not fan out notices.
+func studioPublishShouldNotify(publishedAt, now time.Time) bool {
+	if publishedAt.IsZero() || now.IsZero() {
+		return false
+	}
+	if publishedAt.After(now.Add(2 * time.Minute)) {
+		return false
+	}
+	return now.Sub(publishedAt) <= studioNotifyWindow
 }
 
 func accountLocation(timezone string) *time.Location {

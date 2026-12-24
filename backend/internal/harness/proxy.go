@@ -79,8 +79,11 @@ func NewProxy(target string, tokens TokenSource) http.Handler {
 			return
 		}
 		if tokens != nil && isStudioDocument(r) && !hasDSHAuthCookie(r) {
-			token, consumed := tokens.LaunchToken()
-			if consumed || token == "" {
+			token, _ := tokens.LaunchToken()
+			// The DSH launch token stays valid until the process restarts.
+			// Reattach it for a cookieless document request. Restarting here
+			// would SIGTERM in-flight tool calls.
+			if token == "" {
 				if err := tokens.EnsureFreshToken(); err != nil {
 					http.Error(w, "工作室登录凭证刷新失败", http.StatusBadGateway)
 					return

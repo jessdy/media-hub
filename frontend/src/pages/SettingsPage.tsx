@@ -136,6 +136,7 @@ function Switch({
 }
 
 function Ledger({
+  id,
   index,
   kicker,
   title,
@@ -144,6 +145,7 @@ function Ledger({
   children,
   delay = 180,
 }: {
+  id: string
   index: string
   kicker: string
   title: string
@@ -154,7 +156,7 @@ function Ledger({
 }) {
   return (
     <section
-      id={index === '01' ? 'feishu' : 'models'}
+      id={id}
       className="reveal overflow-hidden rounded-2xl border bg-card shadow-card"
       style={{ animationDelay: `${delay}ms` }}
     >
@@ -191,6 +193,8 @@ export default function SettingsPage() {
   const [remoteModels, setRemoteModels] = useState<RemoteModel[]>([])
   const [selectedModels, setSelectedModels] = useState<string[]>([])
   const [modelQuery, setModelQuery] = useState('')
+  const [appVersion, setAppVersion] = useState('')
+  const [changelog, setChangelog] = useState('')
   const composerRef = useRef<HTMLDivElement>(null)
 
   const enabledModels = useMemo(() => models.filter((item) => !item.disabled_at).length, [models])
@@ -213,6 +217,9 @@ export default function SettingsPage() {
         events: { ...empty.events, ...(data.events ?? {}) },
       })
       await loadModels()
+      const version = await api.get<{ version: string; changelog?: string }>('/version')
+      setAppVersion(version.data.version || '')
+      setChangelog(version.data.changelog || '')
     } catch {
       toast.error('加载设置失败')
     } finally {
@@ -223,6 +230,13 @@ export default function SettingsPage() {
   useEffect(() => {
     load()
   }, [])
+
+  useEffect(() => {
+    if (loading) return
+    const id = window.location.hash.replace('#', '')
+    if (!id) return
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }, [loading])
 
   const save = async () => {
     setSaving(true)
@@ -484,14 +498,14 @@ export default function SettingsPage() {
         index="05"
         eyebrow="Settings"
         title="设置"
-        description="飞书消息和模型目录分开记账。工作室里的 Agent 只从这份目录里选模型。"
+        description="飞书消息和模型目录分开记账。工作室里的 Agent 只从这份目录里选模型。当前版本和更新说明在本页下方。"
       />
 
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
         <aside className="reveal lg:sticky lg:top-10" style={{ animationDelay: '80ms' }}>
           <div className="rounded-2xl border bg-card/80 p-3 shadow-card">
             <p className="px-2 pb-2 font-mono text-[10px] tracking-[0.2em] text-muted-foreground">台账</p>
-            <nav className="grid grid-cols-2 gap-1 lg:grid-cols-1">
+            <nav className="grid grid-cols-3 gap-1 lg:grid-cols-1">
               <a
                 href="#feishu"
                 className="rounded-xl px-3 py-2.5 transition-colors hover:bg-accent"
@@ -516,12 +530,25 @@ export default function SettingsPage() {
                   {enabledModels} 个可用
                 </span>
               </a>
+              <a
+                href="#version"
+                className="rounded-xl px-3 py-2.5 transition-colors hover:bg-accent"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap text-sm font-medium">版本</span>
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{appVersion || '—'}</span>
+                </span>
+                <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
+                  更新说明
+                </span>
+              </a>
             </nav>
           </div>
         </aside>
 
         <div className="space-y-6">
           <Ledger
+            id="feishu"
             index="01"
             kicker="Notify"
             title="飞书消息"
@@ -674,6 +701,7 @@ export default function SettingsPage() {
           </Ledger>
 
           <Ledger
+            id="models"
             index="02"
             kicker="Models"
             title="模型目录"
@@ -914,6 +942,25 @@ export default function SettingsPage() {
                 )}
               </div>
             )}
+          </Ledger>
+
+          <Ledger
+            id="version"
+            index="03"
+            kicker="Release"
+            title="版本"
+            description="当前运行版本，以及每次发布写下的更新说明。"
+            delay={260}
+          >
+            <div className="space-y-4">
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.18em] text-muted-foreground">当前版本</p>
+                <p className="mt-1 font-display text-2xl tracking-tight">{appVersion ? `v${appVersion}` : '读取中…'}</p>
+              </div>
+              <pre className="max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-xl border bg-muted/40 px-4 py-3 font-sans text-sm leading-relaxed text-muted-foreground">
+                {changelog || '还没有版本更新说明。'}
+              </pre>
+            </div>
           </Ledger>
         </div>
       </div>

@@ -23,10 +23,16 @@ import (
 	"media-hub/internal/models"
 )
 
+// PublishNotifier receives a publish result after a task reaches success or failure.
+type PublishNotifier interface {
+	PublishResult(ctx context.Context, task *models.PublishTask, account *models.Account, post *models.Post)
+}
+
 type Supervisor struct {
 	Cfg      *config.Config
 	Catalog  *modelcatalog.Store
 	Accounts *db.Store
+	Notify   PublishNotifier
 	Log      *zap.Logger
 
 	mu            sync.Mutex
@@ -142,7 +148,7 @@ func (s *Supervisor) MarkTokenConsumed() {
 
 func (s *Supervisor) EnsureFreshToken() error {
 	s.mu.Lock()
-	need := s.token == "" || s.tokenConsumed
+	need := s.token == ""
 	s.mu.Unlock()
 	if !need {
 		return nil

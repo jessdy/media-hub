@@ -1,0 +1,14 @@
+---
+description: 每次 push 必须更新版本号并维护版本更新说明
+alwaysApply: true
+---
+
+# 版本号与更新说明
+
+产品版本以仓库根目录 `VERSION` 为准，更新说明写在 `CHANGELOG.md`。
+
+- 每次准备 `git push` 之前，必须先更新 `VERSION`，并在 `CHANGELOG.md` 顶部补上这一版的说明。
+- 默认递增修订号，例如 `0.1.0` → `0.1.1`。功能成组发布时再升次版本。
+- `frontend/package.json` 的 `version` 与 `VERSION` 保持一致。
+- 不要只改代码就 push。版本号、更新说明和对应改动要一起提交。
+- 侧栏、设置页、`/api/health`、`/api/version` 都读取这份版本，不要另写一套号码。

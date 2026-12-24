@@ -77,6 +77,30 @@ export type PublishTask = {
   account_platform?: Platform
 }
 
+export type StudioScheduleRun = {
+  scheduled_at?: string
+  finished_at?: string
+  status: string
+  summary?: string
+}
+
+export type StudioSchedule = {
+  id: string
+  title: string
+  kind: string
+  status: string
+  source?: 'dsh' | 'host' | string
+  account_id?: string
+  account_name?: string
+  platform?: Platform
+  scheduled_at?: string
+  rrule?: string
+  last_run_at?: string
+  last_result?: string
+  last_summary?: string
+  runs?: StudioScheduleRun[]
+}
+
 export type StudioHire = {
   id: string
   accountId: string
@@ -105,6 +129,11 @@ export type MetricsSnapshot = {
   likes: number
   comments: number
   shares: number
+}
+
+export type AppVersion = {
+  version: string
+  changelog?: string
 }
 
 export const platformLabel: Record<Platform, string> = {

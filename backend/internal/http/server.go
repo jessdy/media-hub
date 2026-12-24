@@ -20,6 +20,7 @@ import (
 	"media-hub/internal/notify"
 	"media-hub/internal/obscura"
 	"media-hub/internal/platforms"
+	"media-hub/internal/version"
 )
 
 type Server struct {
@@ -36,6 +37,7 @@ type Server struct {
 	Catalog           *modelcatalog.Store
 	Harness           *harness.Supervisor
 	FrontendDir       string
+	Root              string
 }
 
 func (s *Server) Router() http.Handler {
@@ -64,8 +66,13 @@ func (s *Server) Router() http.Handler {
 	}))
 
 	r.Get("/api/health", func(w http.ResponseWriter, _ *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "time": time.Now()})
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":      true,
+			"time":    time.Now(),
+			"version": version.Read(s.Root),
+		})
 	})
+	r.Get("/api/version", s.handleVersion)
 	r.Get("/api/platforms", s.handleListPlatforms)
 
 	r.Route("/api/accounts", func(r chi.Router) {
@@ -144,6 +151,7 @@ func (s *Server) Router() http.Handler {
 	r.Post("/api/studio/skills/git", s.handleStudioGitSkill)
 	r.Put("/api/studio/skills/{id}", s.handleStudioRenameSkill)
 	r.Delete("/api/studio/skills/{id}", s.handleStudioDeleteSkill)
+	r.Get("/api/studio/schedules", s.handleStudioSchedules)
 	r.Post("/api/studio/content/sync", s.handleStudioContentSync)
 	if s.Harness != nil && s.Harness.Enabled() {
 		r.Handle("/dsh", s.Harness.Proxy())
@@ -179,6 +187,13 @@ func (s *Server) mountSPA(r chi.Router) {
 			return
 		}
 		http.ServeFile(w, req, index)
+	})
+}
+
+func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{
+		"version":   version.Read(s.Root),
+		"changelog": version.Changelog(s.Root),
 	})
 }
 
